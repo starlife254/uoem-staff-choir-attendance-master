@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choir Events | Member</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../supabase-config.js"></script>
+  <style>
+    :root { --brand: #4f46e5; --bg: #f8fafc; --surface: #fff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
+    .container { max-width: 800px; margin: 0 auto; }
+    
+    .header { margin-bottom: 24px; text-align: center; }
+    .header h1 { font-size: 28px; font-weight: 800; color: var(--text); }
+    .header p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+    /* Tabs */
+    .tabs { display: flex; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 24px; }
+    .tab-btn { flex: 1; padding: 12px; border: none; background: transparent; font-weight: 700; font-family: inherit; font-size: 14px; color: var(--muted); border-radius: 8px; cursor: pointer; transition: 0.2s; }
+    .tab-btn.active { background: #fff; color: var(--brand); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+    /* Event List */
+    .event-list { display: flex; flex-direction: column; gap: 16px; }
+    .event-card { background: #fff; border-radius: 16px; border: 1px solid var(--border); padding: 24px; display: flex; gap: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); }
+    
+    .date-box { background: #eef2ff; color: var(--brand); padding: 16px; border-radius: 12px; text-align: center; min-width: 80px; height: fit-content; }
+    .date-box .day { font-size: 28px; font-weight: 800; line-height: 1; }
+    .date-box .month { font-size: 12px; font-weight: 700; text-transform: uppercase; margin-top: 4px; letter-spacing: 1px; }
+    
+    .event-info { flex: 1; }
+    .event-title { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+    .event-type { font-size: 11px; font-weight: 700; color: var(--brand); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; display: block; }
+    .event-meta { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .event-meta i { font-size: 16px; }
+    
+    .rsvp-section { margin-top: 20px; border-top: 1px dashed var(--border); padding-top: 20px; }
+    .rsvp-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+    .rsvp-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+    .rsvp-btn { padding: 10px 20px; border-radius: 40px; border: 2px solid var(--border); background: #fff; font-family: inherit; font-weight: 700; font-size: 13px; color: var(--muted); cursor: pointer; transition: 0.2s; }
+    .rsvp-btn:hover { border-color: var(--brand); color: var(--brand); }
+    
+    .rsvp-btn.active[data-val="Attending"] { background: #d1fae5; color: #065f46; border-color: #10b981; }
+    .rsvp-btn.active[data-val="Not sure"] { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+    .rsvp-btn.active[data-val="Not attending"] { background: #fee2e2; color: #991b1b; border-color: #ef4444; }
+
+    /* History List */
+    .history-card { background: #fff; border-radius: 12px; border: 1px solid var(--border); padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .status-pill { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .st-present { background: #d1fae5; color: #065f46; }
+    .st-absent { background: #fee2e2; color: #991b1b; }
+    .st-late { background: #fef3c7; color: #92400e; }
+    .st-excused { background: #e0e7ff; color: #3730a3; }
+
+    @media (max-width: 600px) {
+      .event-card { flex-direction: column; }
+      .date-box { display: flex; align-items: center; gap: 10px; padding: 10px 16px; width: fit-content; }
+      .date-box .month { margin-top: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>My Choir Events</h1>
+    <p>RSVP for upcoming activities and view your attendance history.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('upcoming', this)">Upcoming Events</button>
+    <button class="tab-btn" onclick="switchTab('history', this)">My History</button>
+  </div>
+
+  <!-- UPCOMING EVENTS TAB -->
+  <div id="tab-upcoming" class="tab-content">
+    <div class="event-list" id="upcomingList">
+      <p style="text-align:center; color:var(--muted)">Loading events...</p>
+    </div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div id="tab-history" class="tab-content" style="display: none;">
+    <div id="historyList">
+      <p style="text-align:center; color:var(--muted)">Loading history...</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  let myMemberId = null;
+  let rsvpData = {};
+
+  async function init() {
+    // 1. Get Member ID
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return;
+
+    const { data: link } = await sb.from('user_members').select('member_id').eq('user_id', session.user.id).maybeSingle();
+    myMemberId = link?.member_id;
+
+    if (!myMemberId) {
+      const { data: byEmail } = await sb.from('members').select('member_id').eq('email', session.user.email).maybeSingle();
+      myMemberId = byEmail?.member_id;
+    }
+
+    if (!myMemberId) return document.getElementById('upcomingList').innerHTML = '<p>Profile not linked.</p>';
+
+    // 2. Load RSVPs
+    const { data: rsvps } = await sb.from('choir_event_rsvps').select('*').eq('member_id', myMemberId);
+    (rsvps || []).forEach(r => rsvpData[r.event_id] = r.response);
+
+    loadUpcoming();
+    loadHistory();
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+    
+    btn.classList.add('active');
+    document.getElementById(`tab-${tab}`).style.display = 'block';
+  }
+
+  async function loadUpcoming() {
+    const today = new Date().toISOString().split('T')[0];
+    const { data: events } = await sb.from('choir_events')
+      .select('*')
+      .eq('status', 'published')
+      .gte('event_date', today)
+      .order('event_date', { ascending: true });
+
+    if (!events || events.length === 0) {
+      document.getElementById('upcomingList').innerHTML = '<p style="text-align:center; color:var(--muted); padding:40px;">No upcoming events.</p>';
+      return;
+    }
+
+    document.getElementById('upcomingList').innerHTML = events.map(ev => {
+      const dateObj = new Date(ev.event_date);
+      const day = dateObj.getDate();
+      const month = dateObj.toLocaleDateString('en-GB', { month: 'short' });
+      const currentRSVP = rsvpData[ev.id] || '';
+
+      return `
+        <div class="event-card">
+          <div class="date-box">
+            <div class="day">${day}</div>
+            <div class="month">${month}</div>
+          </div>
+          <div class="event-info">
+            <span class="event-type">${ev.event_type}</span>
+            <div class="event-title">${ev.title}</div>
+            
+            <div class="event-meta"><i class="ti ti-map-pin"></i> ${ev.venue || 'Venue TBA'}</div>
+            ${ev.start_time ? `<div class="event-meta"><i class="ti ti-clock"></i> Starts at ${ev.start_time.slice(0,5)}</div>` : ''}
+            ${ev.description ? `<div class="event-meta" style="margin-top:8px; color:var(--text); line-height:1.5;"><i class="ti ti-info-circle"></i> ${ev.description}</div>` : ''}
+            
+            <div class="rsvp-section">
+              <div class="rsvp-title">Will you attend this event?</div>
+              <div class="rsvp-buttons">
+                <button class="rsvp-btn ${currentRSVP === 'Attending' ? 'active' : ''}" data-val="Attending" onclick="submitRSVP('${ev.id}', 'Attending', this)">Yes, I'll be there</button>
+                <button class="rsvp-btn ${currentRSVP === 'Not sure' ? 'active' : ''}" data-val="Not sure" onclick="submitRSVP('${ev.id}', 'Not sure', this)">Maybe</button>
+                <button class="rsvp-btn ${currentRSVP === 'Not attending' ? 'active' : ''}" data-val="Not attending" onclick="submitRSVP('${ev.id}', 'Not attending', this)">No, I can't</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function submitRSVP(eventId, response, btnElement) {
+    if (!myMemberId) return;
+
+    // Optimistic UI
+    const box = btnElement.closest('.rsvp-buttons');
+    box.querySelectorAll('.rsvp-btn').forEach(b => b.classList.remove('active'));
+    btnElement.classList.add('active');
+
+    const { error } = await sb.from('choir_event_rsvps').upsert({
+      event_id: eventId,
+      member_id: myMemberId,
+      response: response
+    }, { onConflict: 'event_id,member_id' });
+
+    if (error) {
+      alert("Failed to save RSVP: " + error.message);
+      btnElement.classList.remove('active');
+    }
+  }
+
+  async function loadHistory() {
+    // Get all events that are in the past
+    const today = new Date().toISOString().split('T')[0];
+    const { data: events } = await sb.from('choir_events')
+      .select('*')
+      .eq('status', 'published')
+      .lt('event_date', today)
+      .order('event_date', { ascending: false });
+
+    if (!events || events.length === 0) {
+      document.getElementById('historyList').innerHTML = '<p style="text-align:center; color:var(--muted); padding:40px;">No past events yet.</p>';
+      return;
+    }
+
+    // Get my attendance for these events
+    const { data: myAttendance } = await sb.from('choir_event_attendance')
+      .select('*')
+      .eq('member_id', myMemberId);
+
+    const attMap = {};
+    (myAttendance || []).forEach(a => attMap[a.event_id] = a.attendance_status);
+
+    document.getElementById('historyList').innerHTML = events.map(ev => {
+      const status = attMap[ev.id] || 'Not marked';
+      
+      let statusClass = '';
+      if (status === 'Present') statusClass = 'st-present';
+      else if (status === 'Absent') statusClass = 'st-absent';
+      else if (status === 'Late') statusClass = 'st-late';
+      else if (status === 'Excused') statusClass = 'st-excused';
+
+      return `
+        <div class="history-card">
+          <div>
+            <div style="font-weight:700; font-size:15px;">${ev.title}</div>
+            <div style="font-size:13px; color:var(--muted); margin-top:2px;">${new Date(ev.event_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+          </div>
+          <div>
+            <span class="status-pill ${statusClass}">${status}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  init();
+</script>
+</body>
+</html>

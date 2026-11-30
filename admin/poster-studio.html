@@ -2,211 +2,233 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Poster & Announcement Studio | Admin</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../supabase-config.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  
   <style>
-    :root{--bg:#f1f5f9;--surface:#fff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--primary:#4f46e5;--tab-h:60px;--safe-b:env(safe-area-inset-bottom,0px)}
-    *{box-sizing:border-box;margin:0;padding:0}
-    html{-webkit-text-size-adjust:100%}
-    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);height:100vh;height:100dvh;display:flex;overflow:hidden}
-    @keyframes spin{to{transform:rotate(360deg)}}
+    :root {
+      --bg: #f1f5f9; --surface: #ffffff; --border: #e2e8f0;
+      --text: #0f172a; --muted: #64748b; --primary: #4f46e5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); height: 100vh; display: flex; overflow: hidden; }
 
     /* LEFT PANEL */
-    .sidebar{width:360px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:10;box-shadow:2px 0 10px rgba(0,0,0,.02);flex-shrink:0}
-    .sidebar-header{padding:20px;border-bottom:1px solid var(--border);font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;color:var(--primary)}
-    .sidebar-content{padding:20px;overflow-y:auto;flex:1}
-    .form-group{margin-bottom:16px}
-    .form-group>label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:6px;letter-spacing:.5px}
-    .form-control{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px;background:#f8fafc;transition:.2s}
-    .form-control:focus{outline:none;border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(79,70,229,.1)}
-    textarea.form-control{resize:vertical;min-height:100px}
+    .sidebar { width: 340px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 10; }
+    .sidebar-header { padding: 20px; border-bottom: 1px solid var(--border); font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px; color: var(--primary); }
+    .sidebar-content { padding: 20px; overflow-y: auto; flex: 1; }
+    
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; letter-spacing: 0.5px; }
+    .form-control { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 14px; background: #f8fafc; transition: 0.2s; }
+    .form-control:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(79,70,229,0.1); }
+    textarea.form-control { resize: vertical; min-height: 80px; }
 
-    .tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
-    .tpl-btn{border:2px solid var(--border);background:#fff;border-radius:8px;padding:10px;text-align:center;cursor:pointer;transition:.2s;-webkit-tap-highlight-color:transparent}
-    .tpl-btn:hover{border-color:var(--muted)}
-    .tpl-btn.active{border-color:var(--primary);background:#eef2ff;color:var(--primary)}
-    .tpl-btn i{font-size:24px;display:block;margin-bottom:4px}
-    .tpl-btn span{font-size:11px;font-weight:600;display:block}
-    .tpl-btn.wide{grid-column:span 2}
+    /* Template Selector */
+    .tpl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+    .tpl-btn { border: 2px solid var(--border); background: #fff; border-radius: 8px; padding: 10px; text-align: center; cursor: pointer; transition: 0.2s; }
+    .tpl-btn:hover { border-color: var(--muted); }
+    .tpl-btn.active { border-color: var(--primary); background: #eef2ff; color: var(--primary); }
+    .tpl-btn i { font-size: 24px; display: block; margin-bottom: 4px; }
+    .tpl-btn span { font-size: 11px; font-weight: 600; display: block; }
 
     /* CENTER PANEL */
-    .workspace{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:40px;background:#e2e8f0;overflow:auto}
-    .canvas-scaler{width:540px;height:540px;flex-shrink:0}
-    #poster-canvas{width:540px;height:540px;transform-origin:top left;box-shadow:0 25px 50px -12px rgba(0,0,0,.25);display:flex;flex-direction:column;position:relative;overflow:hidden;border-radius:12px;background:#fff;color:#0f172a}
+    .workspace { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px; background: #e2e8f0; overflow: auto; }
+    
+    #poster-canvas {
+      width: 540px; height: 540px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+      display: flex; flex-direction: column; position: relative; overflow: hidden; border-radius: 12px;
+      background: #ffffff; color: #0f172a;
+    }
 
     /* THEMES */
-    .theme-corporate{background:#fff;color:#0f172a;border:1px solid #e2e8f0}
-    .theme-midnight{background:#0f172a;color:#fff}
-    .theme-ocean{background:#0284c7;color:#fff}
-    .theme-forest{background:#065f46;color:#fff}
-    .theme-sand{background:#fef3c7;color:#78350f}
-    .theme-slate{background:#475569;color:#fff}
+    .theme-corporate { background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; }
+    .theme-midnight { background: #0f172a; color: #ffffff; }
+    .theme-ocean { background: #0284c7; color: #ffffff; }
+    .theme-forest { background: #065f46; color: #ffffff; }
+    .theme-sand { background: #fef3c7; color: #78350f; }
+    .theme-slate { background: #475569; color: #ffffff; }
 
-    /* TEMPLATES (fixed 540px design space; scaled as a whole on small screens) */
-    .tpl-editorial{padding:40px;display:flex;flex-direction:column;height:100%}
-    .tpl-editorial .ed-header{border-bottom:2px solid currentColor;padding-bottom:16px;margin-bottom:24px}
-    .tpl-editorial .ed-badge{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.8;margin-bottom:8px;display:block}
-    .tpl-editorial .ed-title{font-family:'Playfair Display',serif;font-size:46px;font-weight:800;line-height:1.1;margin-bottom:16px}
-    .tpl-editorial .ed-message{font-size:16px;line-height:1.6;flex:1;opacity:.9}
-    .tpl-editorial .ed-footer{display:flex;gap:20px;margin-top:20px;font-size:14px;font-weight:600}
-    .tpl-editorial .ed-meta-item{display:flex;align-items:center;gap:6px}
+    /* TEMPLATES */
+    .tpl-editorial { padding: 40px; display: flex; flex-direction: column; height: 100%; }
+    .tpl-editorial .ed-header { border-bottom: 2px solid currentColor; padding-bottom: 16px; margin-bottom: 24px; }
+    .tpl-editorial .ed-badge { font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; opacity: 0.8; margin-bottom: 8px; display: block; }
+    .tpl-editorial .ed-title { font-family: 'Playfair Display', serif; font-size: 46px; font-weight: 800; line-height: 1.1; margin-bottom: 16px; }
+    .tpl-editorial .ed-message { font-size: 16px; line-height: 1.6; flex: 1; opacity: 0.9; }
+    .tpl-editorial .ed-footer { display: flex; gap: 20px; margin-top: 20px; font-size: 14px; font-weight: 600; }
+    .tpl-editorial .ed-meta-item { display: flex; align-items: center; gap: 6px; }
 
-    .tpl-split{display:grid;grid-template-columns:40% 60%;height:100%}
-    .tpl-split .sp-left{padding:40px;display:flex;flex-direction:column;justify-content:flex-end;border-right:1px solid rgba(0,0,0,.1)}
-    .tpl-split .sp-right{padding:40px;display:flex;flex-direction:column;justify-content:center}
-    .tpl-split .sp-badge{font-size:11px;font-weight:800;text-transform:uppercase;margin-bottom:auto;letter-spacing:1px}
-    .tpl-split .sp-title{font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:700;line-height:1.1;margin-bottom:10px}
-    .tpl-split .sp-date{font-size:15px;font-weight:600;opacity:.8}
-    .tpl-split .sp-message{font-size:17px;line-height:1.7;margin-bottom:24px}
-    .tpl-split .sp-venue{font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;background:rgba(0,0,0,.1);border-radius:8px;width:fit-content}
+    .tpl-split { display: grid; grid-template-columns: 40% 60%; height: 100%; }
+    .tpl-split .sp-left { padding: 40px; display: flex; flex-direction: column; justify-content: flex-end; border-right: 1px solid rgba(0,0,0,0.1); }
+    .tpl-split .sp-right { padding: 40px; display: flex; flex-direction: column; justify-content: center; }
+    .tpl-split .sp-badge { font-size: 11px; font-weight: 800; text-transform: uppercase; margin-bottom: auto; letter-spacing: 1px; }
+    .tpl-split .sp-title { font-family: 'Space Grotesk', sans-serif; font-size: 42px; font-weight: 700; line-height: 1.1; margin-bottom: 10px; }
+    .tpl-split .sp-date { font-size: 15px; font-weight: 600; opacity: 0.8; }
+    .tpl-split .sp-message { font-size: 17px; line-height: 1.7; margin-bottom: 24px; }
+    .tpl-split .sp-venue { font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; background: rgba(0,0,0,0.1); border-radius: 8px; width: fit-content; }
 
-    .tpl-minimal{padding:50px;display:flex;flex-direction:column;height:100%;align-items:center;text-align:center}
-    .tpl-minimal .mn-top{margin-bottom:30px}
-    .tpl-minimal .mn-badge{font-size:12px;font-weight:800;letter-spacing:3px;text-transform:uppercase;opacity:.7;margin-bottom:16px}
-    .tpl-minimal .mn-title{font-family:'Inter',sans-serif;font-size:50px;font-weight:800;line-height:1.1;letter-spacing:-1px}
-    .tpl-minimal .mn-body{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%}
-    .tpl-minimal .mn-message{font-size:18px;line-height:1.6;opacity:.9;margin-bottom:30px}
-    .tpl-minimal .mn-details{display:flex;gap:20px;justify-content:center;font-size:14px;font-weight:600;border-top:1px solid currentColor;padding-top:20px}
+    .tpl-minimal { padding: 50px; display: flex; flex-direction: column; height: 100%; align-items: center; text-align: center; }
+    .tpl-minimal .mn-top { margin-bottom: 30px; }
+    .tpl-minimal .mn-badge { font-size: 12px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; opacity: 0.7; margin-bottom: 16px; }
+    .tpl-minimal .mn-title { font-family: 'Inter', sans-serif; font-size: 50px; font-weight: 800; line-height: 1.1; letter-spacing: -1px; }
+    .tpl-minimal .mn-body { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; }
+    .tpl-minimal .mn-message { font-size: 18px; line-height: 1.6; opacity: 0.9; margin-bottom: 30px; }
+    .tpl-minimal .mn-details { display: flex; gap: 20px; justify-content: center; font-size: 14px; font-weight: 600; border-top: 1px solid currentColor; padding-top: 20px; }
 
-    .tpl-hero{padding:40px;display:flex;flex-direction:column;height:100%;position:relative;justify-content:flex-end}
-    .tpl-hero .hr-bg{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:1}
-    .tpl-hero .hr-content{position:relative;z-index:2}
-    .tpl-hero .hr-badge{background:#fff;color:#000;font-size:11px;font-weight:800;padding:4px 12px;border-radius:4px;text-transform:uppercase;display:inline-block;margin-bottom:16px}
-    .tpl-hero .hr-title{font-family:'Playfair Display',serif;font-size:56px;font-weight:800;line-height:1;margin-bottom:16px}
-    .tpl-hero .hr-message{font-size:18px;line-height:1.5;margin-bottom:24px;max-width:80%;font-weight:500}
-    .tpl-hero .hr-details{display:flex;gap:16px;font-size:14px;font-weight:700;background:rgba(255,255,255,.2);backdrop-filter:blur(10px);padding:12px 20px;border-radius:8px;width:fit-content}
+    .tpl-hero { padding: 40px; display: flex; flex-direction: column; height: 100%; position: relative; justify-content: flex-end; }
+    .tpl-hero .hr-bg { position: absolute; inset: 0; background: rgba(0,0,0,0.4); z-index: 1; }
+    .tpl-hero .hr-content { position: relative; z-index: 2; }
+    .tpl-hero .hr-badge { background: #fff; color: #000; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 4px; text-transform: uppercase; display: inline-block; margin-bottom: 16px; }
+    .tpl-hero .hr-title { font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 800; line-height: 1; margin-bottom: 16px; }
+    .tpl-hero .hr-message { font-size: 18px; line-height: 1.5; margin-bottom: 24px; max-width: 80%; font-weight: 500; }
+    .tpl-hero .hr-details { display: flex; gap: 16px; font-size: 14px; font-weight: 700; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); padding: 12px 20px; border-radius: 8px; width: fit-content; }
 
-    .tpl-leaderboard{padding:40px;display:flex;flex-direction:column;height:100%}
-    .tpl-leaderboard .lb-header{text-align:center;margin-bottom:24px}
-    .tpl-leaderboard .lb-title{font-family:'Playfair Display',serif;font-size:38px;font-weight:800;margin-bottom:4px}
-    .tpl-leaderboard .lb-subtitle{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:2px;opacity:.7}
-    .tpl-leaderboard .lb-list{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
-    .tpl-leaderboard .lb-item{display:flex;align-items:center;background:rgba(0,0,0,.04);border-radius:12px;padding:12px 20px;border:1px solid rgba(0,0,0,.05)}
-    .theme-midnight .tpl-leaderboard .lb-item,.theme-ocean .tpl-leaderboard .lb-item,.theme-forest .tpl-leaderboard .lb-item,.theme-slate .tpl-leaderboard .lb-item{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.1)}
-    .tpl-leaderboard .lb-rank{font-size:20px;font-weight:800;width:40px;opacity:.5}
-    .tpl-leaderboard .lb-name{font-size:16px;font-weight:700;flex:1}
-    .tpl-leaderboard .lb-score{font-size:18px;font-weight:800}
-    .tpl-leaderboard .lb-item.rank-1{background:#fef3c7;border-color:#fcd34d;color:#78350f;transform:scale(1.02);margin-bottom:6px}
-    .tpl-leaderboard .lb-item.rank-2{background:#f1f5f9;border-color:#cbd5e1;color:#334155}
-    .tpl-leaderboard .lb-item.rank-3{background:#ffedd5;border-color:#fdba74;color:#9a3412}
-    .tpl-leaderboard .rank-1 .lb-rank,.tpl-leaderboard .rank-1 .lb-score{color:#b45309;opacity:1}
-    .tpl-leaderboard .rank-2 .lb-rank,.tpl-leaderboard .rank-2 .lb-score{color:#475569;opacity:1}
-    .tpl-leaderboard .rank-3 .lb-rank,.tpl-leaderboard .rank-3 .lb-score{color:#c2410c;opacity:1}
-    .poster-footer-brand{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;opacity:.5;z-index:10}
+    .tpl-leaderboard { padding: 40px; display: flex; flex-direction: column; height: 100%; }
+    .tpl-leaderboard .lb-header { text-align: center; margin-bottom: 24px; }
+    .tpl-leaderboard .lb-title { font-family: 'Playfair Display', serif; font-size: 38px; font-weight: 800; margin-bottom: 4px; }
+    .tpl-leaderboard .lb-subtitle { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; opacity: 0.7; }
+    .tpl-leaderboard .lb-list { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+    .tpl-leaderboard .lb-item { display: flex; align-items: center; background: rgba(0,0,0,0.04); border-radius: 12px; padding: 12px 20px; border: 1px solid rgba(0,0,0,0.05); }
+    .theme-midnight .tpl-leaderboard .lb-item, .theme-ocean .tpl-leaderboard .lb-item, .theme-forest .tpl-leaderboard .lb-item, .theme-slate .tpl-leaderboard .lb-item { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.1); }
+    .tpl-leaderboard .lb-rank { font-size: 20px; font-weight: 800; width: 40px; opacity: 0.5; }
+    .tpl-leaderboard .lb-name { font-size: 16px; font-weight: 700; flex: 1; }
+    .tpl-leaderboard .lb-score { font-size: 18px; font-weight: 800; }
+    
+    .tpl-leaderboard .lb-item.rank-1 { background: #fef3c7; border-color: #fcd34d; color: #78350f; transform: scale(1.02); margin-bottom: 6px; }
+    .tpl-leaderboard .lb-item.rank-2 { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+    .tpl-leaderboard .lb-item.rank-3 { background: #ffedd5; border-color: #fdba74; color: #9a3412; }
+    .tpl-leaderboard .rank-1 .lb-rank, .tpl-leaderboard .rank-1 .lb-score { color: #b45309; opacity: 1; }
+    .tpl-leaderboard .rank-2 .lb-rank, .tpl-leaderboard .rank-2 .lb-score { color: #475569; opacity: 1; }
+    .tpl-leaderboard .rank-3 .lb-rank, .tpl-leaderboard .rank-3 .lb-score { color: #c2410c; opacity: 1; }
+
+    .poster-footer-brand { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; opacity: 0.5; z-index: 10; }
 
     /* RIGHT PANEL */
-    .right-panel{width:300px;background:var(--surface);border-left:1px solid var(--border);padding:20px;display:flex;flex-direction:column;gap:16px;z-index:10;box-shadow:-2px 0 10px rgba(0,0,0,.02);overflow-y:auto;flex-shrink:0}
-    .panel-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase}
-    .btn{padding:12px;border-radius:8px;font-weight:700;font-family:inherit;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;border:none;transition:.2s;width:100%;-webkit-tap-highlight-color:transparent}
-    .btn:disabled{opacity:.6;cursor:not-allowed}
-    .btn-primary{background:var(--primary);color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.3)}
-    .btn-primary:hover{background:#4338ca;transform:translateY(-1px)}
-    .btn-outline{background:#fff;border:1px solid var(--border);color:var(--text)}
-    .btn-outline:hover{background:#f8fafc}
-    .theme-grid{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-    .theme-btn{width:40px;height:40px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:.2s}
-    .theme-btn:hover{transform:scale(1.1)}
-    .theme-btn.active{border-color:#fff;box-shadow:0 0 0 2px var(--primary)}
-    .t-corp{background:#fff;border:1px solid #cbd5e1}
-    .t-midnight{background:#0f172a}.t-ocean{background:#0284c7}.t-forest{background:#065f46}
-    .t-sand{background:#fef3c7;border:1px solid #d97706}.t-slate{background:#475569}
-    .divider{border:none;border-top:1px solid var(--border);margin:8px 0}
-    .history-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-    .history-item{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--border);border-radius:8px;cursor:pointer}
-    .history-item:hover{background:#f8fafc}
-    .history-item img{width:40px;height:40px;border-radius:4px;object-fit:cover}
-    .history-info{flex:1;overflow:hidden}
-    .history-title{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .right-panel { width: 300px; background: var(--surface); border-left: 1px solid var(--border); padding: 20px; display: flex; flex-direction: column; gap: 16px; z-index: 10; overflow-y: auto; }
+    .btn { padding: 12px; border-radius: 8px; font-weight: 700; font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; border: none; transition: 0.2s; width: 100%; font-size: 14px; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(79,70,229,0.3); }
+    .btn-primary:hover { background: #4338ca; transform: translateY(-1px); }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; }
 
-    /* Mobile tab bar (hidden on desktop) */
-    .tabbar{display:none}
+    .theme-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+    .theme-btn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: 0.2s; }
+    .theme-btn:hover { transform: scale(1.1); }
+    .theme-btn.active { border-color: #fff; box-shadow: 0 0 0 2px var(--primary); }
+    .t-corp { background: #ffffff; border: 1px solid #cbd5e1; }
+    .t-midnight { background: #0f172a; }
+    .t-ocean { background: #0284c7; }
+    .t-forest { background: #065f46; }
+    .t-sand { background: #fef3c7; border: 1px solid #d97706; }
+    .t-slate { background: #475569; }
 
-    /* ---------- Tablet & phone: one panel at a time ---------- */
-    @media(max-width:1024px){
-      body{display:block;height:auto;min-height:100dvh;overflow:auto;padding-bottom:calc(var(--tab-h) + var(--safe-b))}
-      .sidebar,.right-panel,.workspace{display:none;width:100%;border:0;box-shadow:none}
-      body[data-tab="edit"] .sidebar{display:flex}
-      body[data-tab="preview"] .workspace{display:flex}
-      body[data-tab="export"] .right-panel{display:flex}
-      .sidebar-header{position:sticky;top:0;background:#fff;z-index:5;padding:14px 16px}
-      .sidebar-content,.right-panel{padding:16px;overflow:visible}
-      .right-panel{max-width:560px;margin:0 auto;gap:14px}
-      .workspace{padding:16px;align-items:flex-start;justify-content:center;min-height:calc(100dvh - var(--tab-h) - var(--safe-b))}
-      .form-control{font-size:16px;padding:12px}   /* stops iOS zoom-on-focus */
-      .theme-btn{width:46px;height:46px}
-      .btn{padding:14px}
-      .tpl-btn{padding:12px 8px}
-      .sidebar-content{max-width:560px;margin:0 auto;width:100%}
-      .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid var(--border);padding:6px 6px calc(6px + var(--safe-b))}
-      .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;font-family:inherit;font-size:11px;font-weight:600;color:var(--muted);padding:6px 0;min-height:44px;cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}
-      .tabbar button i{font-size:22px}
-      .tabbar button.active{color:var(--primary);background:#eef2ff}
+    .history-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .history-item { display: flex; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+    .history-item:hover { background: #f8fafc; }
+    .history-item img { width: 40px; height: 40px; border-radius: 4px; object-fit: cover; }
+    .history-info { flex: 1; overflow: hidden; }
+    .history-title { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ── MOBILE RESPONSIVENESS (CRITICAL FIX) ── */
+    @media (max-width: 1024px) {
+      body { display: block; height: auto; overflow-y: auto; }
+      
+      /* Stack panels */
+      .sidebar, .workspace, .right-panel { width: 100%; border: none; border-bottom: 1px solid var(--border); height: auto; position: relative; }
+      
+      /* Adjust canvas for mobile */
+      .workspace { padding: 20px; min-height: auto; }
+      #poster-canvas { width: 100%; max-width: 500px; height: auto; aspect-ratio: 1/1; margin: 0 auto; }
+      
+      /* Adjust templates for mobile */
+      .tpl-editorial .ed-title { font-size: 32px; }
+      .tpl-split { grid-template-columns: 1fr; }
+      .tpl-split .sp-left { padding: 20px; border-right: none; border-bottom: 1px solid rgba(0,0,0,0.1); }
+      .tpl-split .sp-right { padding: 20px; }
+      .tpl-minimal .mn-title { font-size: 36px; }
+      .tpl-hero .hr-title { font-size: 40px; }
+      .tpl-hero .hr-message { font-size: 16px; max-width: 100%; }
+      .tpl-leaderboard { padding: 20px; }
+      
+      .sidebar-content, .right-panel { padding: 16px; }
     }
-    @media(max-width:380px){.tpl-btn span{font-size:10px}.tpl-grid{gap:8px}}
   </style>
 </head>
-<body data-tab="edit">
+<body>
 
   <!-- LEFT: EDITOR CONTROLS -->
   <aside class="sidebar">
     <div class="sidebar-header"><i class="ti ti-layout-board"></i> Design Studio</div>
     <div class="sidebar-content">
-
+      
       <div class="form-group">
-        <label>1. Choose Layout</label>
+        <label>1. Choose Layout Staff</label>
         <div class="tpl-grid">
-          <div class="tpl-btn active" onclick="setTemplate('editorial', this)"><i class="ti ti-align-left"></i><span>Editorial</span></div>
-          <div class="tpl-btn" onclick="setTemplate('split', this)"><i class="ti ti-layout-sidebar"></i><span>Modern Split</span></div>
-          <div class="tpl-btn" onclick="setTemplate('minimal', this)"><i class="ti ti-layout-align-center"></i><span>Centered</span></div>
-          <div class="tpl-btn" onclick="setTemplate('hero', this)"><i class="ti ti-photo"></i><span>Bold Hero</span></div>
-          <div class="tpl-btn wide" onclick="setTemplate('leaderboard', this)"><i class="ti ti-trophy"></i><span>Top 5 Leaderboard</span></div>
+          <div class="tpl-btn active" onclick="setTemplate('editorial', this)">
+            <i class="ti ti-align-left"></i><span>Editorial</span>
+          </div>
+          <div class="tpl-btn" onclick="setTemplate('split', this)">
+            <i class="ti ti-layout-sidebar"></i><span>Modern Split</span>
+          </div>
+          <div class="tpl-btn" onclick="setTemplate('minimal', this)">
+            <i class="ti ti-layout-align-center"></i><span>Centered</span>
+          </div>
+          <div class="tpl-btn" onclick="setTemplate('hero', this)">
+            <i class="ti ti-photo"></i><span>Bold Hero</span>
+          </div>
+          <div class="tpl-btn" onclick="setTemplate('leaderboard', this)" style="grid-column: span 2;">
+            <i class="ti ti-trophy"></i><span>Top 5 Leaderboard</span>
+          </div>
         </div>
       </div>
 
       <div class="form-group">
-        <label for="inputBadge">Category / Badge</label>
-        <input type="text" class="form-control" id="inputBadge" value="Rehearsal Update" oninput="updatePreview()">
+        <label>Category / Badge</label>
+        <input type="text" class="form-control" id="inputBadge" value="Rehearsal Update" onkeyup="updatePreview()">
       </div>
+
       <div class="form-group">
-        <label for="inputTitle">Main Heading</label>
-        <input type="text" class="form-control" id="inputTitle" value="Friday Rehearsal" oninput="updatePreview()">
+        <label>Main Heading</label>
+        <input type="text" class="form-control" id="inputTitle" value="Friday Rehearsal" onkeyup="updatePreview()">
       </div>
+
       <div class="form-group">
-        <label for="inputMessage">Message / Body</label>
-        <textarea class="form-control" id="inputMessage" oninput="updatePreview()">All members are reminded to attend the upcoming rehearsal. We will be preparing for the upcoming university event.</textarea>
+        <label>Message / Body</label>
+        <textarea class="form-control" id="inputMessage" onkeyup="updatePreview()">All members are reminded to attend the upcoming rehearsal. We will be preparing for the upcoming university event.</textarea>
       </div>
+
       <div class="form-group">
-        <label for="inputDate">Date</label>
-        <input type="text" class="form-control" id="inputDate" value="Friday, 27th November 2026" oninput="updatePreview()">
+        <label>Date</label>
+        <input type="text" class="form-control" id="inputDate" value="Friday, 27th November 2026" onkeyup="updatePreview()">
       </div>
+
       <div class="form-group">
-        <label for="inputVenue">Time & Venue</label>
-        <input type="text" class="form-control" id="inputVenue" value="5:00 PM | Tuition Block" oninput="updatePreview()">
+        <label>Time & Venue</label>
+        <input type="text" class="form-control" id="inputVenue" value="5:00 PM | Tuition Block" onkeyup="updatePreview()">
       </div>
 
     </div>
   </aside>
 
   <!-- CENTER: CANVAS -->
-  <main class="workspace" id="workspace">
-    <div class="canvas-scaler" id="canvasScaler">
-      <div id="poster-canvas" class="theme-corporate">
-        <div id="template-container" style="height:100%;position:relative"></div>
-        <div class="poster-footer-brand">UOEM STAFF CHOIR</div>
-      </div>
+  <main class="workspace">
+    <div id="poster-canvas" class="theme-corporate">
+      <div id="template-container" style="height: 100%; position: relative;"></div>
+      <div class="poster-footer-brand">UOEM STAFF CHOIR</div>
     </div>
   </main>
 
   <!-- RIGHT: EXPORT & THEMES -->
   <aside class="right-panel">
     <div>
-      <label class="panel-label">2. Color Theme</label>
-      <div class="theme-grid">
+      <label style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">2. Color Theme</label>
+      <div class="theme-grid" style="margin-top: 8px;">
         <div class="theme-btn t-corp active" onclick="setTheme('theme-corporate', this)" title="Corporate White"></div>
         <div class="theme-btn t-midnight" onclick="setTheme('theme-midnight', this)" title="Midnight Dark"></div>
         <div class="theme-btn t-ocean" onclick="setTheme('theme-ocean', this)" title="Ocean Blue"></div>
@@ -216,26 +238,29 @@
       </div>
     </div>
 
-    <hr class="divider">
+    <hr style="border: none; border-top: 1px solid var(--border); margin: 8px 0;">
 
-    <button class="btn btn-primary" onclick="downloadPoster()"><i class="ti ti-download"></i> Download Image (PNG)</button>
-    <button class="btn btn-outline" onclick="sendViaEmail()"><i class="ti ti-mail-forward"></i> Send via Email</button>
-    <button class="btn btn-outline" onclick="saveToHistory()"><i class="ti ti-device-floppy"></i> Save to History</button>
+    <button class="btn btn-primary" onclick="downloadPoster()">
+      <i class="ti ti-download"></i> Download Image (PNG)
+    </button>
 
-    <hr class="divider">
+    <button class="btn btn-outline" onclick="sendViaEmail()">
+      <i class="ti ti-mail-forward"></i> Send via Email
+    </button>
+
+    <button class="btn btn-outline" onclick="saveToHistory()">
+      <i class="ti ti-device-floppy"></i> Save to History
+    </button>
+
+    <hr style="border: none; border-top: 1px solid var(--border); margin: 8px 0;">
 
     <div>
-      <label class="panel-label">Recent Posters</label>
-      <div id="historyContainer" class="history-list"></div>
+      <label style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Recent Posters</label>
+      <div id="historyContainer" class="history-list">
+        <!-- History loads here -->
+      </div>
     </div>
   </aside>
-
-  <!-- MOBILE TAB BAR -->
-  <nav class="tabbar" aria-label="Studio sections">
-    <button class="active" onclick="setTab('edit', this)"><i class="ti ti-edit"></i>Edit</button>
-    <button onclick="setTab('preview', this)"><i class="ti ti-eye"></i>Preview</button>
-    <button onclick="setTab('export', this)"><i class="ti ti-palette"></i>Style &amp; Export</button>
-  </nav>
 
   <script>
     let currentTheme = 'theme-corporate';
@@ -250,51 +275,9 @@
       venue: '5:00 PM | Tuition Block'
     };
 
-    // ---------- Responsive scaling: poster stays 540×540 internally, scaled to fit ----------
-    const DESIGN = 540;
-    function fitCanvas() {
-      const ws = document.getElementById('workspace');
-      const scaler = document.getElementById('canvasScaler');
-      const canvas = document.getElementById('poster-canvas');
-      if (!ws || !ws.clientWidth) return;               // panel hidden
-      const cs = getComputedStyle(ws);
-      const availW = ws.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      let s = availW / DESIGN;
-      if (window.innerWidth > 1024) {                    // desktop: also fit height
-        const availH = ws.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-        s = Math.min(s, availH / DESIGN);
-      }
-      s = Math.max(0.3, Math.min(1, s));
-      scaler.style.width = scaler.style.height = (DESIGN * s) + 'px';
-      canvas.style.transform = `scale(${s})`;
-    }
-    if (window.ResizeObserver) new ResizeObserver(fitCanvas).observe(document.getElementById('workspace'));
-    window.addEventListener('resize', fitCanvas);
-    window.addEventListener('orientationchange', () => setTimeout(fitCanvas, 200));
-
-    // Capture at full 540px design size regardless of on-screen scale
-    function capture(scale = 2) {
-      return html2canvas(document.getElementById('poster-canvas'), {
-        scale, backgroundColor: null, useCORS: true,
-        onclone: doc => {
-          const sc = doc.getElementById('canvasScaler'), c = doc.getElementById('poster-canvas');
-          sc.style.width = sc.style.height = DESIGN + 'px';
-          c.style.transform = 'none';
-        }
-      });
-    }
-
-    function setTab(name, btn) {
-      document.body.dataset.tab = name;
-      document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b === btn));
-      window.scrollTo(0, 0);
-      requestAnimationFrame(fitCanvas);
-    }
-
-    // ---------- Templates ----------
     function renderTemplate() {
       const container = document.getElementById('template-container');
-
+      
       if (currentTemplate === 'editorial') {
         container.innerHTML = `
           <div class="tpl-editorial">
@@ -307,8 +290,9 @@
               <div class="ed-meta-item"><i class="ti ti-calendar-event"></i> ${contentData.date}</div>
               <div class="ed-meta-item"><i class="ti ti-map-pin"></i> ${contentData.venue}</div>
             </div>
-          </div>`;
-      }
+          </div>
+        `;
+      } 
       else if (currentTemplate === 'split') {
         container.innerHTML = `
           <div class="tpl-split">
@@ -321,7 +305,8 @@
               <div class="sp-message">${contentData.message}</div>
               <div class="sp-venue"><i class="ti ti-map-pin"></i> ${contentData.venue}</div>
             </div>
-          </div>`;
+          </div>
+        `;
       }
       else if (currentTemplate === 'minimal') {
         container.innerHTML = `
@@ -330,12 +315,15 @@
               <div class="mn-badge">${contentData.badge}</div>
               <h1 class="mn-title">${contentData.title}</h1>
             </div>
-            <div class="mn-body"><div class="mn-message">${contentData.message}</div></div>
+            <div class="mn-body">
+              <div class="mn-message">${contentData.message}</div>
+            </div>
             <div class="mn-details">
               <span><i class="ti ti-calendar-event"></i> ${contentData.date}</span>
               <span><i class="ti ti-map-pin"></i> ${contentData.venue}</span>
             </div>
-          </div>`;
+          </div>
+        `;
       }
       else if (currentTemplate === 'hero') {
         container.innerHTML = `
@@ -350,14 +338,16 @@
                 <span><i class="ti ti-map-pin"></i> ${contentData.venue}</span>
               </div>
             </div>
-          </div>`;
+          </div>
+        `;
       }
       else if (currentTemplate === 'leaderboard') {
         if (leaderboardData.length === 0) {
-          container.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;"><i class="ti ti-loader" style="font-size:32px;animation:spin 1s linear infinite;margin-bottom:10px;"></i><p>Fetching real attendance...</p></div>`;
-          fetchLeaderboardData();
-          return;
+           container.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;"><i class="ti ti-loader" style="font-size:32px;animation:spin 1s linear infinite;margin-bottom:10px;"></i><p>Fetching real attendance...</p></div>`;
+           fetchLeaderboardData();
+           return;
         }
+
         container.innerHTML = `
           <div class="tpl-leaderboard">
             <div class="lb-header">
@@ -368,27 +358,31 @@
               ${leaderboardData.map((m, i) => {
                 const rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
                 const rankIcon = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}`;
-                return `<div class="lb-item ${rankClass}">
+                return `
+                  <div class="lb-item ${rankClass}">
                     <div class="lb-rank">${rankIcon}</div>
                     <div class="lb-name">${m.name}</div>
                     <div class="lb-score">${m.rate}%</div>
-                  </div>`;
+                  </div>
+                `;
               }).join('')}
             </div>
-          </div>`;
+          </div>
+        `;
       }
     }
 
     async function fetchLeaderboardData() {
       const { data: members } = await sb.from('members').select('member_id, name').eq('status', 'active').neq('role', 'admin');
       const { data: attendance } = await sb.from('attendance').select('member_id, status');
+
       if (!members || !attendance) return;
 
       let stats = members.map(m => {
         const att = attendance.filter(a => a.member_id === m.member_id);
         const present = att.filter(a => a.status === 'Present').length;
         const late = att.filter(a => a.status === 'Late').length;
-        const absent = att.filter(a => a.status === 'Absent').length;
+        const absent = att.filter(a => a.status === 'Absent').length; 
         const total = present + late + absent;
         const rate = total > 0 ? Math.round(((present + late) / total) * 100) : 0;
         return { name: m.name, rate, attended: present + late };
@@ -396,6 +390,7 @@
 
       stats.sort((a, b) => b.rate - a.rate || b.attended - a.attended);
       leaderboardData = stats.slice(0, 5);
+      
       renderTemplate();
     }
 
@@ -416,32 +411,34 @@
     }
 
     function setTheme(themeClass, btnElement) {
-      document.getElementById('poster-canvas').className = themeClass;
+      const canvas = document.getElementById('poster-canvas');
+      canvas.className = themeClass;
       currentTheme = themeClass;
       document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
       btnElement.classList.add('active');
     }
 
-    // ---------- Export ----------
     async function downloadPoster() {
+      const canvas = document.getElementById('poster-canvas');
       const btn = event.target.closest('button');
       const original = btn.innerHTML;
+      
       btn.innerHTML = '<i class="ti ti-loader" style="animation:spin 1s linear infinite;"></i> Generating...';
-      btn.disabled = true;
+      
       try {
-        const result = await capture();
+        const canvasResult = await html2canvas(canvas, { scale: 2, backgroundColor: null, useCORS: true });
         const link = document.createElement('a');
         link.download = `Choir_Poster_${Date.now()}.png`;
-        link.href = result.toDataURL('image/png');
+        link.href = canvasResult.toDataURL('image/png');
         link.click();
       } catch (err) {
         alert('Failed to download: ' + err.message);
       } finally {
         btn.innerHTML = original;
-        btn.disabled = false;
       }
     }
 
+    // ── FIXED: SEND VIA EMAIL FUNCTION ──
     async function sendViaEmail() {
       const btn = event.target.closest('button');
       const originalText = btn.innerHTML;
@@ -449,39 +446,59 @@
       btn.disabled = true;
 
       try {
-        const result = await capture();
+        // 1. Download the poster automatically
+        const canvas = document.getElementById('poster-canvas');
+        const canvasResult = await html2canvas(canvas, { scale: 2, backgroundColor: null });
+        
         const link = document.createElement('a');
         link.download = `Choir_Announcement_${Date.now()}.png`;
-        link.href = result.toDataURL('image/png');
+        link.href = canvasResult.toDataURL('image/png');
         link.click();
 
+        // 2. Fetch member emails
         const { data: members, error } = await sb.from('members')
-          .select('email').eq('status', 'active').neq('role', 'admin');
+          .select('email')
+          .eq('status', 'active')
+          .neq('role', 'admin');
+
         if (error) throw new Error("Could not fetch member emails.");
 
-        const emails = members.map(m => m.email).filter(e => e && e.includes('@')).join(',');
+        const emails = members
+          .map(m => m.email)
+          .filter(email => email && email.includes('@'))
+          .join(',');
+
         if (!emails) {
           alert("⚠️ No valid member emails found in the database.");
+          btn.innerHTML = originalText;
+          btn.disabled = false;
           return;
         }
 
+        // 3. Short, clean email template
         const subject = encodeURIComponent(`📢 UoEM Staff Choir: ${contentData.title}`);
-        const bodyText = `Hello Choir Member,\n\nPlease find the attached announcement for our upcoming activity:\n\n` +
-                         `📌 ${contentData.title}\n` +
-                         `📅 Date: ${contentData.date}\n` +
-                         `📍 Venue: ${contentData.venue}\n\n` +
-                         `Message:\n${contentData.message}\n\n` +
-                         `Please remember to RSVP and check your dashboard for more details.\n\n` +
-                         `Best regards,\n` +
-                         `UoEM Staff Choir Administration\n\n` +
-                         `(Note: Please attach the poster image that was just downloaded to this email before sending.)`;
+        
+        const bodyText = 
+          `Hello Choir Member,\n\n` +
+          `📌 Event: ${contentData.title}\n` +
+          `📅 Date: ${contentData.date}\n` +
+          `📍 Venue: ${contentData.venue}\n\n` +
+          `${contentData.message}\n\n` +
+          `Best regards,\nUoEM Staff Choir Administration`;
+
         const body = encodeURIComponent(bodyText);
 
-        window.location.href = `mailto:?bcc=${emails}&subject=${subject}&body=${body}`;
+        // 4. Open email client
+        const mailtoLink = `mailto:?bcc=${emails}&subject=${subject}&body=${body}`;
+        
+        // Try opening the email client
+        window.location.href = mailtoLink;
 
+        // Fallback instruction
         setTimeout(() => {
-          alert("✅ Email draft opened!\n\n1. Your email app should open now.\n2. The downloaded poster is in your 'Downloads' folder.\n3. Please click the 'Attach' (📎) button in your email and select the downloaded poster before clicking Send.");
+          alert("✅ Poster downloaded! \n\nYour email app should open shortly with the recipients pre-filled. \n\n⚠️ IMPORTANT: Please attach the downloaded poster file to the email before sending.");
         }, 1000);
+
       } catch (err) {
         alert('❌ Error preparing email: ' + err.message);
       } finally {
@@ -497,34 +514,38 @@
       btn.disabled = true;
 
       try {
-        const result = await capture();
-        result.toBlob(async (blob) => {
-          try {
-            const formData = new FormData();
-            formData.append('file', blob, 'poster.png');
-            formData.append('upload_preset', 'uoem_choir_uploads');
+        const canvas = document.getElementById('poster-canvas');
+        const canvasResult = await html2canvas(canvas, { scale: 2, backgroundColor: null });
+        
+        canvasResult.toBlob(async (blob) => {
+          const formData = new FormData();
+          formData.append('file', blob, 'poster.png');
+          formData.append('upload_preset', 'uoem_choir_uploads');
 
-            const response = await fetch('https://api.cloudinary.com/v1_1/surgtbdr/image/upload', { method: 'POST', body: formData });
-            const cloudData = await response.json();
-            if (cloudData.error) throw new Error(cloudData.error.message);
+          const response = await fetch('https://api.cloudinary.com/v1_1/surgtbdr/image/upload', {
+            method: 'POST',
+            body: formData
+          });
+          const cloudData = await response.json();
 
-            const { error } = await sb.from('admin_publications').insert({
-              title: contentData.title, category: 'Poster',
-              image_url: cloudData.secure_url, created_by: 'Admin'
-            });
-            if (error) throw error;
+          if (cloudData.error) throw new Error(cloudData.error.message);
 
-            alert('✅ Poster saved to history!');
-            loadHistory();
-          } catch (err) {
-            alert('❌ Save Failed: ' + err.message);
-          } finally {
-            btn.innerHTML = original;
-            btn.disabled = false;
-          }
+          const { error } = await sb.from('admin_publications').insert({
+            title: contentData.title,
+            category: 'Poster',
+            image_url: cloudData.secure_url,
+            created_by: 'Admin'
+          });
+
+          if (error) throw error;
+          
+          alert('✅ Poster saved to history!');
+          loadHistory(); 
+          
         }, 'image/png');
       } catch (err) {
         alert('❌ Save Failed: ' + err.message);
+      } finally {
         btn.innerHTML = original;
         btn.disabled = false;
       }
@@ -532,14 +553,16 @@
 
     async function loadHistory() {
       const container = document.getElementById('historyContainer');
-      container.innerHTML = '<p style="font-size:12px;color:#64748b;text-align:center;">Loading...</p>';
+      container.innerHTML = '<p style="font-size:12px; color:#64748b; text-align:center;">Loading...</p>';
 
       const { data, error } = await sb.from('admin_publications')
-        .select('*').eq('category', 'Poster')
-        .order('created_at', { ascending: false }).limit(5);
+        .select('*')
+        .eq('category', 'Poster')
+        .order('created_at', { ascending: false })
+        .limit(5);
 
       if (error || !data.length) {
-        container.innerHTML = '<p style="font-size:12px;color:#64748b;text-align:center;">No posters saved yet.</p>';
+        container.innerHTML = '<p style="font-size:12px; color:#64748b; text-align:center;">No posters saved yet.</p>';
         return;
       }
 
@@ -548,16 +571,15 @@
           <img src="${p.image_url}" alt="${p.title}">
           <div class="history-info">
             <div class="history-title">${p.title}</div>
-            <div style="font-size:10px;color:#64748b;">${new Date(p.created_at).toLocaleDateString()}</div>
+            <div style="font-size:10px; color:#64748b;">${new Date(p.created_at).toLocaleDateString()}</div>
           </div>
-        </div>`).join('');
+        </div>
+      `).join('');
     }
 
     window.addEventListener('load', () => {
       renderTemplate();
       loadHistory();
-      fitCanvas();
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCanvas);
     });
   </script>
 </body>

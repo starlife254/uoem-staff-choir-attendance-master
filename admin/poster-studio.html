@@ -468,21 +468,80 @@ async function copyEmails() {
   await navigator.clipboard.writeText(emails.join(', '));
   toast(`Copied ${emails.length} emails`);
 }
-async function emailMembers() {
-  const emails = await getMemberEmails();
-  if (!emails.length) return toast('No valid member emails found.', true);
-  await downloadPoster();
-  const subject = encodeURIComponent(`${val('inputBrand')}: ${val('inputTitle')}`);
-  const body = encodeURIComponent(
-    `Hello Choir Member,\n\n${val('inputTitle').toUpperCase()}\n\n${val('inputMessage')}\n\nDATE: ${val('inputDate')}\nVENUE/TIME: ${val('inputVenue')}\n\n(If using webmail, please drag the downloaded poster into this email.)\n\nBlessings,\n${val('inputBrand')} Admin`);
-  try { await navigator.clipboard.writeText(emails.join(', ')); } catch (e) {}
-  if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-    location.href = `mailto:?bcc=${emails.join(',')}&subject=${subject}&body=${body}`;
-  } else {
-    toast('Poster downloaded & emails copied. Paste into BCC in Gmail.');
-    window.open(`https://mail.google.com/mail/?view=cm&fs=1&su=${subject}&body=${body}`, '_blank');
-  }
-}
+    async function emailMembers() {
+      const btn = event.target.closest('button');
+      const original = btn.innerHTML;
+      
+      btn.innerHTML = '<i class="ti ti-loader" style="animation:spin 1s linear infinite;"></i> Preparing...';
+      btn.disabled = true;
+
+      try {
+        // 1. Download the image first
+        const canvas = document.getElementById('poster-canvas');
+        const canvasResult = await html2canvas(canvas, { scale: 2, backgroundColor: null, useCORS: true });
+        
+        const link = document.createElement('a');
+        link.download = `Choir_Poster_${Date.now()}.png`;
+        link.href = canvasResult.toDataURL('image/png');
+        link.click();
+
+        // 2. Fetch valid emails from the database
+        const { data: members } = await sb.from('members')
+          .select('email')
+          .eq('status', 'active')
+          .neq('role', 'admin')
+          .not('email', 'is', null);
+
+        // Filter out duplicates and empty strings
+        const validEmails = [...new Set(members.map(m => m.email).filter(e => e && e.includes('@')))];
+        
+        if (validEmails.length === 0) {
+          alert("No valid member emails found.");
+          return;
+        }
+
+        // --- SET THE "TO" ADDRESS HERE ---
+        const primaryRecipient = "karani.njeru@embuni.ac.ke"; 
+        
+        // --- FORMAT THE EMAIL BODY BEAUTIFULLY ---
+        const subject = encodeURIComponent(`UOEM STAFF CHOIR: ${contentData.title}`);
+        
+        const bodyText = `
+Hello Choir Members,
+
+Please find the latest communication from the UOEM Staff Choir Administration below:
+
+--------------------------------------------------
+${contentData.title.toUpperCase()}
+--------------------------------------------------
+
+${contentData.message}
+
+📅 DATE: ${contentData.date}
+📍 VENUE/TIME: ${contentData.venue}
+--------------------------------------------------
+
+(Attached is the official graphic for this announcement. Note: If using a webmail client, please drag the downloaded image into this email before sending.)
+
+Blessings,
+UOEM Staff Choir Admin
+        `.trim();
+
+        const body = encodeURIComponent(bodyText);
+        
+        // Open Gmail with To and CC
+        window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${primaryRecipient}&cc=${validEmails.join(',')}&su=${subject}&body=${body}`, '_blank');
+
+        // Instructions for the user
+        alert("Image downloaded! \n\nGmail is opening in a new tab.\n\n1. The primary email is in 'To' and all members are in 'CC'.\n2. Drag the downloaded image into the Gmail window.\n3. Click Send.");
+
+      } catch (err) {
+        alert('Failed to prepare email: ' + err.message);
+      } finally {
+        btn.innerHTML = original;
+        btn.disabled = false;
+      }
+    }
 async function saveToHistory() {
   const blob = await renderBlob();
   const fd = new FormData();

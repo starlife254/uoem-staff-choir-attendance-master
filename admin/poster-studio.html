@@ -472,31 +472,26 @@ async function emailMembers() {
   const btn = event.target.closest('button');
   const original = btn.innerHTML;
   
-  btn.innerHTML = '<i class="ti ti-loader" style="animation:spin 1s linear infinite;"></i> Preparing...';
+  btn.innerHTML = '<i class="ti ti-loader spin"></i> Preparing...';
   btn.disabled = true;
 
   try {
     // 1. Download the image first
-    const canvas = document.getElementById('poster-canvas');
     const canvasResult = await html2canvas(canvas, { scale: 2, backgroundColor: null, useCORS: true });
-    
     const link = document.createElement('a');
     link.download = `Choir_Poster_${Date.now()}.png`;
     link.href = canvasResult.toDataURL('image/png');
     link.click();
 
-    // 2. Fetch valid emails from the database
+    // 2. Fetch valid emails
     const validEmails = await getMemberEmails();
-    
-    if (validEmails.length === 0) {
-      alert("No valid member emails found.");
-      return;
-    }
+    if (validEmails.length === 0) return alert("No valid member emails found.");
 
-    // --- SET THE "TO" ADDRESS HERE ---
+    // 3. Copy the emails to the clipboard instantly
+    await navigator.clipboard.writeText(validEmails.join(', '));
+
+    // 4. Set up the email details
     const primaryRecipient = "karani.njeru@embuni.ac.ke"; 
-    
-    // --- FORMAT THE EMAIL BODY BEAUTIFULLY ---
     const title = val('inputTitle');
     const subject = encodeURIComponent(`UOEM STAFF CHOIR: ${title}`);
     
@@ -515,7 +510,7 @@ ${val('inputMessage')}
 📍 VENUE/TIME: ${val('inputVenue')}
 --------------------------------------------------
 
-(Attached is the official graphic for this announcement. Note: If using a webmail client, please drag the downloaded image into this email before sending.)
+(Attached is the official graphic for this announcement.)
 
 Blessings,
 UOEM Staff Choir Admin
@@ -523,11 +518,12 @@ UOEM Staff Choir Admin
 
     const body = encodeURIComponent(bodyText);
     
-    // Open Gmail with To and CC
-    window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${primaryRecipient}&cc=${validEmails.join(',')}&su=${subject}&body=${body}`, '_blank');
+    // 5. Open the NATIVE email app using mailto
+    // We leave the CC blank here because mobile apps crash if there are 50+ emails in a mailto link
+    window.location.href = `mailto:${primaryRecipient}?subject=${subject}&body=${body}`;
 
-    // Instructions for the user
-    alert("Image downloaded! \n\nGmail is opening in a new tab.\n\n1. The primary email is in 'To' and all members are in 'CC'.\n2. Drag the downloaded image into the Gmail window.\n3. Click Send.");
+    // 6. Show instructions
+    alert("✅ Poster Downloaded!\n✅ All 50+ member emails COPIED to your clipboard!\n\nWhen your email app opens:\n1. Tap the 'CC' field.\n2. Tap 'Paste' to add all members.\n3. Attach the downloaded image.\n4. Hit Send!");
 
   } catch (err) {
     alert('Failed to prepare email: ' + err.message);

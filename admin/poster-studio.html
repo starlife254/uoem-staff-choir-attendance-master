@@ -495,8 +495,7 @@ async function emailMembers() {
     const title = val('inputTitle');
     const subject = encodeURIComponent(`UOEM STAFF CHOIR: ${title}`);
     
-    // 🔥 THE CONTENT FIX: Only use what is in the Message/Body field!
-    // We add the Date and Venue at the bottom so they don't lose context.
+    // Dynamic content: Only what is in the Message/Body field + Date & Venue
     const rawMessage = val('inputMessage');
     const dateInfo = val('inputDate');
     const venueInfo = val('inputVenue');
@@ -504,18 +503,16 @@ async function emailMembers() {
     const bodyText = `${rawMessage}\n\n📅 Date: ${dateInfo}\n📍 Time & Venue: ${venueInfo}`;
     const body = encodeURIComponent(bodyText);
     
-    // 5. Mobile Limit Fix: Only put the first 15 emails in the CC link to prevent crashing.
-    // The rest can be pasted from the clipboard if they have a larger group.
-    const ccLimit = validEmails.slice(0, 15).join(',');
+    // 5. Push ALL emails into the CC field (Requires a strong mobile app to handle)
+    const allCc = validEmails.join(',');
 
     // 6. Open the NATIVE email app using mailto
-    // We use a setTimeout so the browser doesn't block it after the download
     setTimeout(() => {
-      window.location.href = `mailto:${primaryRecipient}?cc=${ccLimit}&subject=${subject}&body=${body}`;
+      window.location.href = `mailto:${primaryRecipient}?cc=${allCc}&subject=${subject}&body=${body}`;
     }, 500);
 
     // 7. Show instructions
-    alert(`✅ Poster Downloaded!\n\n✅ We put the first 15 members in the CC field.\n\n✅ ALL ${validEmails.length} member emails are COPIED to your clipboard.\n\nIf the CC list is too long for your phone, just delete the current CC list, tap the CC field, and click 'Paste' to add everyone instantly.\n\n👇 Email Content Preview:\n${rawMessage}`);
+    alert(`✅ Poster Downloaded!\n✅ All ${validEmails.length} member emails have been added to the CC field.\n\nIf your email app doesn't open or the CC list is empty, the list was too long for your phone. In that case:\n1. Open your email app manually.\n2. Tap CC, and press 'Paste' (we've copied all emails to your clipboard).\n3. Attach the downloaded image.`);
 
   } catch (err) {
     alert('Failed to prepare email: ' + err.message);

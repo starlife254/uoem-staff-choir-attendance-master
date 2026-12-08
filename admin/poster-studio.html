@@ -487,7 +487,7 @@ async function emailMembers() {
     const validEmails = await getMemberEmails();
     if (validEmails.length === 0) return alert("No valid member emails found.");
 
-    // 3. Copy the emails to the clipboard instantly
+    // 3. Copy ALL emails to clipboard as a backup
     await navigator.clipboard.writeText(validEmails.join(', '));
 
     // 4. Set up the email details
@@ -495,35 +495,27 @@ async function emailMembers() {
     const title = val('inputTitle');
     const subject = encodeURIComponent(`UOEM STAFF CHOIR: ${title}`);
     
-    const bodyText = `
-Hello Choir Members,
+    // 🔥 THE CONTENT FIX: Only use what is in the Message/Body field!
+    // We add the Date and Venue at the bottom so they don't lose context.
+    const rawMessage = val('inputMessage');
+    const dateInfo = val('inputDate');
+    const venueInfo = val('inputVenue');
 
-Please find the latest communication from the UOEM Staff Choir Administration below:
-
---------------------------------------------------
-${title.toUpperCase()}
---------------------------------------------------
-
-${val('inputMessage')}
-
-📅 DATE: ${val('inputDate')}
-📍 VENUE/TIME: ${val('inputVenue')}
---------------------------------------------------
-
-(Attached is the official graphic for this announcement.)
-
-Blessings,
-UOEM Staff Choir Admin
-    `.trim();
-
+    const bodyText = `${rawMessage}\n\n📅 Date: ${dateInfo}\n📍 Time & Venue: ${venueInfo}`;
     const body = encodeURIComponent(bodyText);
     
-    // 5. Open the NATIVE email app using mailto
-    // We leave the CC blank here because mobile apps crash if there are 50+ emails in a mailto link
-    window.location.href = `mailto:${primaryRecipient}?subject=${subject}&body=${body}`;
+    // 5. Mobile Limit Fix: Only put the first 15 emails in the CC link to prevent crashing.
+    // The rest can be pasted from the clipboard if they have a larger group.
+    const ccLimit = validEmails.slice(0, 15).join(',');
 
-    // 6. Show instructions
-    alert("✅ Poster Downloaded!\n✅ All 50+ member emails COPIED to your clipboard!\n\nWhen your email app opens:\n1. Tap the 'CC' field.\n2. Tap 'Paste' to add all members.\n3. Attach the downloaded image.\n4. Hit Send!");
+    // 6. Open the NATIVE email app using mailto
+    // We use a setTimeout so the browser doesn't block it after the download
+    setTimeout(() => {
+      window.location.href = `mailto:${primaryRecipient}?cc=${ccLimit}&subject=${subject}&body=${body}`;
+    }, 500);
+
+    // 7. Show instructions
+    alert(`✅ Poster Downloaded!\n\n✅ We put the first 15 members in the CC field.\n\n✅ ALL ${validEmails.length} member emails are COPIED to your clipboard.\n\nIf the CC list is too long for your phone, just delete the current CC list, tap the CC field, and click 'Paste' to add everyone instantly.\n\n👇 Email Content Preview:\n${rawMessage}`);
 
   } catch (err) {
     alert('Failed to prepare email: ' + err.message);

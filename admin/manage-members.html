@@ -190,20 +190,17 @@ document.addEventListener('keydown', e => {
 
 // Session + user info
 let adminSb = null;
-// Session + user info
 (async () => {
-  // Use the main 'sb' client instead of creating a new one
   const session = await requireAuth("admin");
   if (!session) return;
-  
   document.getElementById('userEmail').textContent = session.user.email;
   document.getElementById('userAvatar').textContent = initials(session.user.email.split('@')[0]);
 
-  // Optional: Fetch pending apologies badge
-  const { count } = await sb.from('apology_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending');
-  const b = document.getElementById('apologyBadge');
-  if (b) { b.textContent = count || 0; if (!count) b.style.display = 'none'; }
-})();
+  // Optional admin client for password reset (if SERVICE_ROLE_KEY is configured)
+  if (window.SERVICE_ROLE_KEY) {
+    adminSb = window.supabase.createClient(window.SUPABASE_URL, window.SERVICE_ROLE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
   } else {
     console.warn("SERVICE_ROLE_KEY not set — password reset will not work.");
   }

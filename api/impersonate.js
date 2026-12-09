@@ -1,4 +1,3 @@
-// This file goes in the /api folder
 export default async function handler(req, res) {
   // Enable CORS
   res.setHeader('Access-Control-Allow-Credentials', true);
@@ -22,8 +21,8 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Email and admin token are required.' });
     }
 
-    const SUPABASE_URL = process.env.SUPABASE_URL || 'https://skrvassehezrynudbahn.supabase.co';
-    const SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE; // Make sure this is set in Vercel!
+    const SUPABASE_URL = process.env.SUPABASE_URL;
+    const SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE;
 
     // 1. Verify the caller is the Super Admin
     const verifyRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
@@ -56,7 +55,8 @@ export default async function handler(req, res) {
         type: 'magiclink',
         email: email,
         options: {
-          redirect_to: 'https://your-live-site-url.com/member/dashboard.html' // UPDATE THIS TO YOUR LIVE URL
+          // 🔥 THIS MUST BE YOUR LIVE VERCEL URL
+          redirect_to: 'https://uoem-staff-choir-attendance-master.vercel.app/member/dashboard.html'
         }
       })
     });

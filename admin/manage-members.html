@@ -365,7 +365,12 @@ async function impersonate(email) {
     // Check if the user really wants to switch
     if (!confirm(`Log in as ${email}?\n\nYou will be logged out of your admin account temporarily.`)) return;
     
-    const { data: { session } } = await sb.auth.getSession();
+    // Get the session token using the existing 'sb' client
+    const { data: { session }, error: sessionError } = await sb.auth.getSession();
+    
+    if (sessionError || !session) {
+        return toast('Could not get your active session. Please log in again.', 'error');
+    }
     
     try {
         const res = await fetch('/api/impersonate', {
@@ -374,11 +379,16 @@ async function impersonate(email) {
             body: JSON.stringify({ email, admin_token: session.access_token })
         });
         
-        const { link, error } = await res.json();
-        if (error) throw new Error(error);
+        const data = await res.json();
+        
+        if (!res.ok) {
+            // Log the exact error from the server
+            console.error("Server Error:", data);
+            throw new Error(data.error || 'Failed to generate login link');
+        }
         
         // Redirect to the magic link (Auto-authenticates as the member)
-        window.location.href = link;
+        window.location.href = data.link;
     } catch (err) {
         toast(err.message, 'error');
     }

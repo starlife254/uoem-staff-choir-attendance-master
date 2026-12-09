@@ -18,41 +18,13 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
-.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:#0f172a;color:#cbd5e1;display:flex;flex-direction:column;padding:20px 14px;z-index:100;overflow-y:auto}
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;height:100dvh;background:#0f172a;color:#cbd5e1;display:flex;flex-direction:column;padding:20px 14px;z-index:100;overflow-y:auto}
 .sidebar .brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:16px;padding:0 8px 20px;border-bottom:1px solid #1e293b;margin-bottom:16px}
 .sidebar .brand i{font-size:24px;color:#60a5fa}
-.sidebar{
-  position:fixed;top:0;left:0;width:var(--sidebar-w);
-  height:100vh;
-  height:100dvh;          /* fixes mobile browser toolbar issue */
-  background:#0f172a;color:#cbd5e1;
-  display:flex;flex-direction:column;padding:20px 14px;
-  z-index:100;overflow-y:auto;
-}
-.sidebar-foot{
-  margin-top:auto;
-  padding-top:16px;
-  border-top:1px solid #1e293b;
-  background:#0f172a;
-  padding-bottom:10px;
-  flex-shrink:0;          /* prevent footer from collapsing */
-  position:sticky;
-  bottom:0;
-}
-.sidebar-overlay{
-  display:none;
-  position:fixed;
-  inset:0;
-  background:rgba(15,23,42,.55);
-  z-index:99;
-  opacity:0;
-  transition:opacity .2s ease;
-}
+.sidebar-foot{margin-top:auto;padding-top:16px;border-top:1px solid #1e293b;background:#0f172a;padding-bottom:10px;flex-shrink:0;position:sticky;bottom:0}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99;opacity:0;transition:opacity .2s ease}
 .sidebar-overlay.show{display:block;opacity:1}
-@media(min-width:901px){
-  .sidebar-overlay{display:none!important}
-  body.sidebar-locked{overflow:auto}
-}
+@media(min-width:901px){.sidebar-overlay{display:none!important}body.sidebar-locked{overflow:auto}}
 body.sidebar-locked{overflow:hidden}
 .nav-group{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#64748b;padding:12px 10px 6px;font-weight:600}
 .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:#cbd5e1;text-decoration:none;font-size:14px;font-weight:500;margin-bottom:2px;position:relative;transition:.15s}
@@ -125,9 +97,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary)
   <div class="nav-group">Management</div>
   <a class="nav-item" href="apologies.html"><i class="ti ti-mail"></i> Apologies <span class="badge" id="apologyBadge">0</span></a>
   <a class="nav-item" href="members.html"><i class="ti ti-users"></i> Members</a>
-  <a class="nav-item" href="manage-members.html"><i class="ti ti-user-cog"></i> Manage Members</a>
+  <a class="nav-item active" href="manage-members.html"><i class="ti ti-user-cog"></i> Manage Members</a>
   
-  <!-- NEW LINKS ADDED HERE -->
   <a class="nav-item" href="admin-communications.html"><i class="ti ti-speakerphone"></i> Announcements</a>
   <a class="nav-item" href="poster-studio.html"><i class="ti ti-palette"></i> Graphics Studio</a>
   
@@ -261,7 +232,6 @@ async function addMember() {
   if (!name) return toast('Name is required', 'error');
   if (!pf) return toast('PF Number is required', 'error');
 
-  // Check PF uniqueness
   const { data: dupe } = await sb.from('members').select('member_id').eq('pf_number', pf).maybeSingle();
   if (dupe) return toast(`PF Number ${pf} is already assigned to ${dupe.member_id}`, 'error');
 
@@ -285,7 +255,7 @@ async function addMember() {
 async function loadList(status) {
   const target = status === 'active' ? 'activeList' : 'alumniList';
 
-   const { data: links } = await sb.from('user_members').select('member_id');
+  const { data: links } = await sb.from('user_members').select('member_id');
   const regSet = new Set((links || []).map(l => l.member_id));
 
   let q = sb.from('members').select('*').eq('status', status).order('name');
@@ -304,12 +274,12 @@ async function loadList(status) {
       <th>Name</th><th>PF No.</th><th>ID</th><th>Voice</th><th>Department</th><th>Actions</th>
     </tr></thead><tbody>
       ${rows.map(m => `<tr>
-               <td>
+        <td>
           <strong>${m.name}</strong>
           ${m.must_change_password ? '<span class="pill amber" style="margin-left:6px"><i class="ti ti-lock"></i> Must change password</span>' : ''}
           ${regSet.has(m.member_id)
-            ? '<span class="reg-status on" style="margin-left:8px"><span class="reg-dot on"></span>Registered</span>'
-            : '<span class="reg-status off" style="margin-left:8px"><span class="reg-dot off"></span>Not registered</span>'}
+            ? '<span style="margin-left:8px; font-size:11px; color:#10b981; font-weight:600;"><i class="ti ti-circle-check"></i> Registered</span>'
+            : '<span style="margin-left:8px; font-size:11px; color:#94a3b8; font-weight:600;"><i class="ti ti-circle-x"></i> Not registered</span>'}
         </td>
         <td>${m.pf_number || '<span style="color:var(--muted)">—</span>'}</td>
         <td>${m.member_id}</td>
@@ -319,6 +289,10 @@ async function loadList(status) {
           ${status === 'active' ? `
             <button class="btn ghost sm" onclick="resetPassword('${m.member_id}','${m.name}','${m.email || ''}')" title="Reset to default password">
               <i class="ti ti-key"></i> Reset
+            </button>
+            <!-- NEW IMPERSONATE BUTTON -->
+            <button class="btn sm" style="background:#4f46e5; color:#fff;" onclick="impersonate('${m.email}')" title="Log in as this member">
+              <i class="ti ti-login"></i> Login As
             </button>
             <button class="btn amber sm" onclick="setStatus('${m.member_id}','alumni')">Alumni</button>
             <button class="btn danger sm" onclick="setStatus('${m.member_id}','removed')">Remove</button>
@@ -381,6 +355,32 @@ async function resetPassword(mid, name, email) {
     console.error(err);
     toast(err.message || 'Reset failed', 'error');
   }
+}
+
+// ---------- Impersonation (Login As) ----------
+async function impersonate(email) {
+    if (!email) return toast('This member has no email on file — cannot log in as them.', 'error');
+    
+    // Check if the user really wants to switch
+    if (!confirm(`Log in as ${email}?\n\nYou will be logged out of your admin account temporarily.`)) return;
+    
+    const { data: { session } } = await sb.auth.getSession();
+    
+    try {
+        const res = await fetch('/api/impersonate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, admin_token: session.access_token })
+        });
+        
+        const { link, error } = await res.json();
+        if (error) throw new Error(error);
+        
+        // Redirect to the magic link (Auto-authenticates as the member)
+        window.location.href = link;
+    } catch (err) {
+        toast(err.message, 'error');
+    }
 }
 </script>
 </body></html>

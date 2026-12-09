@@ -189,22 +189,14 @@ document.addEventListener('keydown', e => {
 });
 
 // Session + user info
-let adminSb = null;
 (async () => {
   const session = await requireAuth("admin");
   if (!session) return;
+  
   document.getElementById('userEmail').textContent = session.user.email;
   document.getElementById('userAvatar').textContent = initials(session.user.email.split('@')[0]);
 
-  // Optional admin client for password reset (if SERVICE_ROLE_KEY is configured)
-  if (window.SERVICE_ROLE_KEY) {
-    adminSb = window.supabase.createClient(window.SUPABASE_URL, window.SERVICE_ROLE_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false }
-    });
-  } else {
-    console.warn("SERVICE_ROLE_KEY not set — password reset will not work.");
-  }
-
+  // Fetch pending apologies badge
   const { count } = await sb.from('apology_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending');
   const b = document.getElementById('apologyBadge');
   if (b) { b.textContent = count || 0; if (!count) b.style.display = 'none'; }
@@ -291,7 +283,7 @@ async function loadList(status) {
             <button class="btn ghost sm" onclick="resetPassword('${m.member_id}','${m.name}','${m.email || ''}')" title="Reset to default password">
               <i class="ti ti-key"></i> Reset
             </button>
-            <!-- NEW IMPERSONATE BUTTON -->
+            <!-- LOGIN AS BUTTON -->
             <button class="btn sm" style="background:#4f46e5; color:#fff;" onclick="impersonate('${m.email}')" title="Log in as this member">
               <i class="ti ti-login"></i> Login As
             </button>
@@ -320,57 +312,37 @@ async function deleteMember(mid) {
   loadList('alumni');
 }
 
-// ---------- Password reset ----------
-const DEFAULT_PASSWORD = 'UOEMCHOIR';
-
+// ---------- Password reset (Requires API endpoint) ----------
 async function resetPassword(mid, name, email) {
-  if (!email) return toast('This member has no email on file — cannot reset password.', 'error');
-  if (!adminSb) return toast('Admin client not ready. Check SERVICE_ROLE_KEY.', 'error');
-  if (!confirm(`Reset ${name}'s password to the default (${DEFAULT_PASSWORD})?\n\nThey will be forced to set a new password on next login.`)) return;
+  if (!email) return toast('This member has no email on file.', 'error');
+  if (!confirm(`Reset ${name}'s password to the default (UOEMCHOIR)?\n\nThey will be forced to set a new password on next login.`)) return;
 
   try {
-    let target = null;
-    let page = 1;
-    while (!target && page <= 20) {
-      const { data, error } = await adminSb.auth.admin.listUsers({ page, perPage: 200 });
-      if (error) throw error;
-      target = data.users.find(u => (u.email || '').toLowerCase() === email.toLowerCase());
-      if (!target && data.users.length < 200) break;
-      page++;
-    }
-    if (!target) throw new Error('No login account found for this email. Has this member registered yet?');
-
-    const { error: updErr } = await adminSb.auth.admin.updateUserById(target.id, {
-      password: DEFAULT_PASSWORD
+    const { data: { session } } = await sb.auth.getSession();
+    const res = await fetch('/api/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ member_id: mid, email: email, admin_token: session.access_token })
     });
-    if (updErr) throw updErr;
-
-    const { error: flagErr } = await sb.from('members')
-      .update({ must_change_password: true, updated_at: new Date().toISOString() })
-      .eq('member_id', mid);
-    if (flagErr) throw flagErr;
-
-    toast(`Password reset for ${name}. They'll be prompted to change it on next login.`, 'success');
+    
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Reset failed');
+    
+    toast(`Password reset for ${name}.`, 'success');
     loadList('active');
   } catch (err) {
-    console.error(err);
-    toast(err.message || 'Reset failed', 'error');
+    toast(err.message, 'error');
   }
 }
 
 // ---------- Impersonation (Login As) ----------
 async function impersonate(email) {
     if (!email) return toast('This member has no email on file — cannot log in as them.', 'error');
-    
-    // Check if the user really wants to switch
     if (!confirm(`Log in as ${email}?\n\nYou will be logged out of your admin account temporarily.`)) return;
     
-    // Get the session token using the existing 'sb' client
-    const { data: { session }, error: sessionError } = await sb.auth.getSession();
-    
-    if (sessionError || !session) {
-        return toast('Could not get your active session. Please log in again.', 'error');
-    }
+    // Get the token from the main 'sb' client (NOT adminSb)
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return toast('Your session has expired. Please refresh.', 'error');
     
     try {
         const res = await fetch('/api/impersonate', {
@@ -382,12 +354,10 @@ async function impersonate(email) {
         const data = await res.json();
         
         if (!res.ok) {
-            // Log the exact error from the server
             console.error("Server Error:", data);
             throw new Error(data.error || 'Failed to generate login link');
         }
         
-        // Redirect to the magic link (Auto-authenticates as the member)
         window.location.href = data.link;
     } catch (err) {
         toast(err.message, 'error');

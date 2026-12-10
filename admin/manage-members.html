@@ -283,10 +283,8 @@ async function loadList(status) {
             <button class="btn ghost sm" onclick="resetPassword('${m.member_id}','${m.name}','${m.email || ''}')" title="Reset to default password">
               <i class="ti ti-key"></i> Reset
             </button>
-            <!-- LOGIN AS BUTTON -->
-            <button class="btn sm" style="background:#4f46e5; color:#fff;" onclick="impersonate('${m.email}')" title="Log in as this member">
-              <i class="ti ti-login"></i> Login As
-            </button>
+      
+           
             <button class="btn amber sm" onclick="setStatus('${m.member_id}','alumni')">Alumni</button>
             <button class="btn danger sm" onclick="setStatus('${m.member_id}','removed')">Remove</button>
           ` : `
